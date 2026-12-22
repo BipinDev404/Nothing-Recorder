@@ -33,6 +33,9 @@ import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material.icons.rounded.VideocamOff
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
@@ -70,10 +73,14 @@ fun HomeScreen(
     onToggleInternalAudio: () -> Unit,
     onToggleMicAudio: () -> Unit,
     onToggleShowTouches: () -> Unit,
+    onToggleFaceCam: () -> Unit,
+    onOpenFaceCamSheet: () -> Unit,
     onCycleCountdown: () -> Unit,
     onApplyPreset: (RecorderPreset) -> Unit,
     onToggleOverlay: () -> Unit,
     onOpenRecordings: () -> Unit,
+    faceCamError: String? = null,
+    onDismissFaceCamError: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val isRecording = recordingState is RecordingState.Recording
@@ -212,6 +219,79 @@ fun HomeScreen(
                 )
             }
 
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Face-Cam quick toggle + studio sheet trigger row
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = if (settings.faceCam.enabled) NothingRed else MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(
+                        1.dp,
+                        if (settings.faceCam.enabled) NothingRed else MaterialTheme.colorScheme.outline
+                    ),
+                    onClick = onToggleFaceCam,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("toggle_face_cam")
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = if (settings.faceCam.enabled) Icons.Rounded.Videocam else Icons.Rounded.VideocamOff,
+                            contentDescription = "Toggle face cam overlay",
+                            tint = if (settings.faceCam.enabled) Color.White else MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = if (settings.faceCam.enabled) {
+                                "face cam on · ${settings.faceCam.shape.label}"
+                            } else {
+                                "face cam off"
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (settings.faceCam.enabled) Color.White else MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                    onClick = onOpenFaceCamSheet,
+                    modifier = Modifier.testTag("customize_face_cam_button")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Tune,
+                            contentDescription = "Customize face cam overlay",
+                            tint = MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "style",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+                }
+            }
+
             // Friendly warning if an app blocks internal audio capture
             AnimatedVisibility(
                 visible = (recordingState as? RecordingState.Recording)?.audioBlockedWarning == true,
@@ -246,7 +326,43 @@ fun HomeScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
+            // Friendly warning if camera is unavailable / in use by another app
+            AnimatedVisibility(
+                visible = faceCamError != null,
+                enter = fadeIn(),
+                exit = fadeOut()
+            ) {
+                Surface(
+                    onClick = onDismissFaceCamError,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp)
+                        .testTag("face_cam_error_banner"),
+                    shape = RoundedCornerShape(16.dp),
+                    color = NothingRed.copy(alpha = 0.14f),
+                    border = BorderStroke(1.dp, NothingRed)
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Warning,
+                            contentDescription = "Dismiss camera notice",
+                            tint = NothingRed,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = faceCamError.orEmpty(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
 
             // Dot-Matrix Live Timer / Hero Title
             Text(

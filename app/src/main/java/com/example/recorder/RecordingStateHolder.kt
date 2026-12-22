@@ -17,6 +17,12 @@ object RecordingStateHolder {
     private val _isOverlayVisible = MutableStateFlow(false)
     val isOverlayVisible: StateFlow<Boolean> = _isOverlayVisible.asStateFlow()
 
+    private val _isFaceCamVisible = MutableStateFlow(false)
+    val isFaceCamVisible: StateFlow<Boolean> = _isFaceCamVisible.asStateFlow()
+
+    private val _faceCamError = MutableStateFlow<String?>(null)
+    val faceCamError: StateFlow<String?> = _faceCamError.asStateFlow()
+
     private val _lastAudioTestResult = MutableStateFlow<String?>(null)
     val lastAudioTestResult: StateFlow<String?> = _lastAudioTestResult.asStateFlow()
 
@@ -26,6 +32,14 @@ object RecordingStateHolder {
 
     fun setOverlayVisible(visible: Boolean) {
         _isOverlayVisible.value = visible
+    }
+
+    fun setFaceCamVisible(visible: Boolean) {
+        _isFaceCamVisible.value = visible
+    }
+
+    fun setFaceCamError(message: String?) {
+        _faceCamError.value = message
     }
 
     fun setAudioTestResult(message: String?) {

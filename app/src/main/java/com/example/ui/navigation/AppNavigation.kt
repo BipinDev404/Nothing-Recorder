@@ -54,6 +54,8 @@ import androidx.navigation.navArgument
 import com.example.data.model.RecordingState
 import com.example.ui.components.CountdownOverlay
 import com.example.ui.screens.DeviceCapabilitiesScreen
+import com.example.ui.screens.FaceCamBottomSheet
+import com.example.ui.screens.FaceCamPreviewScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.OnboardingScreen
 import com.example.ui.screens.PlayerScreen
@@ -74,6 +76,7 @@ object Routes {
     const val RECORDINGS = "recordings"
     const val SETTINGS = "settings"
     const val CAPABILITIES = "capabilities"
+    const val FACE_CAM_PREVIEW = "face_cam_preview"
     const val PLAYER = "player/{uri}/{title}"
 
     fun player(uri: Uri, title: String): String {
@@ -105,9 +108,11 @@ fun NothingRecorderNavHost(
     openRecordingsSignal: Int,
     hasNotificationPermission: Boolean,
     hasMicPermission: Boolean,
+    hasCameraPermission: Boolean,
     hasOverlayPermission: Boolean,
     onRequestNotifications: () -> Unit,
     onRequestMic: () -> Unit,
+    onRequestCamera: () -> Unit,
     onRequestOverlay: () -> Unit,
     onStartOrStopRecording: () -> Unit,
     onPauseResumeRecording: () -> Unit,
@@ -121,11 +126,14 @@ fun NothingRecorderNavHost(
     val settings by homeViewModel.settings.collectAsStateWithLifecycle()
     val recordingState by homeViewModel.recordingState.collectAsStateWithLifecycle()
     val isOverlayVisible by homeViewModel.isOverlayVisible.collectAsStateWithLifecycle()
+    val faceCamError by homeViewModel.faceCamError.collectAsStateWithLifecycle()
     val recordingsState by recordingsViewModel.uiState.collectAsStateWithLifecycle()
     val capabilities by settingsViewModel.capabilities.collectAsStateWithLifecycle()
     val audioTestMessage by settingsViewModel.audioTestMessage.collectAsStateWithLifecycle()
     val installedApps by settingsViewModel.installedApps.collectAsStateWithLifecycle()
     val trimStatus by playerViewModel.trimStatus.collectAsStateWithLifecycle()
+
+    var showFaceCamSheet by remember { mutableStateOf(false) }
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
@@ -213,13 +221,23 @@ fun NothingRecorderNavHost(
                             homeViewModel.toggleMicAudio(context)
                         },
                         onToggleShowTouches = { homeViewModel.toggleShowTouches(context) },
+                        onToggleFaceCam = {
+                            if (!settings.faceCam.enabled) {
+                                if (!hasCameraPermission) onRequestCamera()
+                                if (!hasOverlayPermission) onRequestOverlay()
+                            }
+                            homeViewModel.toggleFaceCam(context)
+                        },
+                        onOpenFaceCamSheet = { showFaceCamSheet = true },
                         onCycleCountdown = { homeViewModel.cycleCountdown(context) },
                         onApplyPreset = { homeViewModel.applyPreset(context, it) },
                         onToggleOverlay = onToggleOverlay,
                         onOpenRecordings = {
                             recordingsViewModel.refresh()
                             navController.navigate(Routes.RECORDINGS)
-                        }
+                        },
+                        faceCamError = faceCamError,
+                        onDismissFaceCamError = homeViewModel::clearFaceCamError
                     )
                 }
 
@@ -258,6 +276,9 @@ fun NothingRecorderNavHost(
                             navController.navigate(Routes.CAPABILITIES)
                         },
                         onRequestOverlayPermission = onRequestOverlay,
+                        onRequestCameraPermission = onRequestCamera,
+                        onOpenFaceCamSheet = { showFaceCamSheet = true },
+                        onOpenFaceCamPreview = { navController.navigate(Routes.FACE_CAM_PREVIEW) },
                         onLoadInstalledApps = settingsViewModel::loadInstalledApps,
                         onToggleAutoStartApp = settingsViewModel::toggleAutoStartApp
                     )
@@ -266,6 +287,17 @@ fun NothingRecorderNavHost(
                 composable(Routes.CAPABILITIES) {
                     DeviceCapabilitiesScreen(
                         capabilities = capabilities,
+                        onBack = { navController.popBackStack() }
+                    )
+                }
+
+                composable(Routes.FACE_CAM_PREVIEW) {
+                    FaceCamPreviewScreen(
+                        faceCam = settings.faceCam,
+                        hasCameraPermission = hasCameraPermission,
+                        onRequestCameraPermission = onRequestCamera,
+                        onUpdateFaceCam = { transform -> homeViewModel.updateFaceCam(context, transform) },
+                        onOpenCustomizeSheet = { showFaceCamSheet = true },
                         onBack = { navController.popBackStack() }
                     )
                 }
@@ -308,6 +340,22 @@ fun NothingRecorderNavHost(
             CountdownOverlay(
                 secondsRemaining = countdown.secondsRemaining,
                 onCancel = onCancelCountdown
+            )
+        }
+
+        if (showFaceCamSheet) {
+            FaceCamBottomSheet(
+                faceCam = settings.faceCam,
+                hasCameraPermission = hasCameraPermission,
+                hasOverlayPermission = hasOverlayPermission,
+                onUpdate = { transform -> homeViewModel.updateFaceCam(context, transform) },
+                onRequestCameraPermission = onRequestCamera,
+                onRequestOverlayPermission = onRequestOverlay,
+                onOpenPreviewMode = {
+                    showFaceCamSheet = false
+                    navController.navigate(Routes.FACE_CAM_PREVIEW)
+                },
+                onDismiss = { showFaceCamSheet = false }
             )
         }
     }

@@ -68,6 +68,64 @@ enum class ThemeMode(val label: String) {
     LIGHT("light")
 }
 
+enum class FaceCamShape(val label: String) {
+    CIRCLE("circle"),
+    ROUNDED_SQUARE("square"),
+    LANDSCAPE_16_9("16:9"),
+    PORTRAIT_3_4("3:4"),
+    SQUIRCLE_PILL("pill"),
+    DOT_MATRIX("dotted")
+}
+
+enum class FaceCamBorder(val label: String) {
+    NONE("none"),
+    WHITE("white"),
+    RED("red"),
+    DOTTED("dotted")
+}
+
+enum class FaceCamQuality(val label: String, val targetHeight: Int) {
+    P480("480p", 480),
+    P720("720p", 720),
+    P1080("1080p", 1080)
+}
+
+enum class FaceCamFilter(val label: String) {
+    NONE("normal"),
+    MONO("mono"),
+    WARM("warm"),
+    COOL("cool"),
+    CONTRAST("punch")
+}
+
+enum class FaceCamLens(val label: String) {
+    FRONT("front"),
+    BACK("back")
+}
+
+data class FaceCamSettings(
+    val enabled: Boolean = false,
+    val shape: FaceCamShape = FaceCamShape.CIRCLE,
+    val border: FaceCamBorder = FaceCamBorder.DOTTED,
+    val borderThicknessDp: Float = 2f,
+    val sizeDp: Float = 132f,
+    val opacity: Float = 1.0f,
+    val lens: FaceCamLens = FaceCamLens.FRONT,
+    val mirrorFront: Boolean = true,
+    val flipHorizontal: Boolean = false,
+    val rotationDegrees: Int = 0,
+    val brightnessBoost: Float = 0f,
+    val colorFilter: FaceCamFilter = FaceCamFilter.NONE,
+    val quality: FaceCamQuality = FaceCamQuality.P720,
+    val edgeSnap: Boolean = true,
+    val magnetToCorner: Boolean = false,
+    val recordSeparateTrack: Boolean = false,
+    val portraitXFraction: Float = 0.94f,
+    val portraitYFraction: Float = 0.80f,
+    val landscapeXFraction: Float = 0.94f,
+    val landscapeYFraction: Float = 0.82f
+)
+
 enum class RecorderPreset(
     val id: String,
     val label: String,
@@ -76,7 +134,8 @@ enum class RecorderPreset(
     val fps: FpsOption,
     val bitratePreset: BitratePreset,
     val audioSource: AudioSourceOption,
-    val countdown: CountdownOption
+    val countdown: CountdownOption,
+    val enableFaceCam: Boolean = false
 ) {
     GAMING(
         id = "gaming",
@@ -86,17 +145,19 @@ enum class RecorderPreset(
         fps = FpsOption.FPS_60,
         bitratePreset = BitratePreset.HIGH,
         audioSource = AudioSourceOption.INTERNAL,
-        countdown = CountdownOption.OFF
+        countdown = CountdownOption.OFF,
+        enableFaceCam = false
     ),
     CREATOR(
         id = "creator",
         label = "creator",
-        subtitle = "1080p · 30fps · mix",
+        subtitle = "1080p · 30fps · mix · cam",
         resolution = ResolutionOption.P1080,
         fps = FpsOption.FPS_30,
         bitratePreset = BitratePreset.HIGH,
         audioSource = AudioSourceOption.INTERNAL_AND_MIC,
-        countdown = CountdownOption.SEC_3
+        countdown = CountdownOption.SEC_3,
+        enableFaceCam = true
     ),
     BATTERY(
         id = "compact",
@@ -106,7 +167,8 @@ enum class RecorderPreset(
         fps = FpsOption.FPS_30,
         bitratePreset = BitratePreset.LOW,
         audioSource = AudioSourceOption.INTERNAL,
-        countdown = CountdownOption.SEC_3
+        countdown = CountdownOption.SEC_3,
+        enableFaceCam = false
     )
 }
 
@@ -136,7 +198,8 @@ data class RecorderSettings(
     val onboardingCompleted: Boolean = false,
     val lastRecordingTitle: String = "",
     val lastRecordingDurationMs: Long = 0L,
-    val lastRecordingUri: String = ""
+    val lastRecordingUri: String = "",
+    val faceCam: FaceCamSettings = FaceCamSettings()
 ) {
     val effectiveBitrateMbps: Int
         get() = if (bitratePreset == BitratePreset.CUSTOM) customBitrateMbps else bitratePreset.mbps

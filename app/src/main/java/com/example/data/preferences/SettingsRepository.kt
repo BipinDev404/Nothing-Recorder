@@ -15,6 +15,12 @@ import com.example.data.model.AudioSourceOption
 import com.example.data.model.AutoStopOption
 import com.example.data.model.BitratePreset
 import com.example.data.model.CountdownOption
+import com.example.data.model.FaceCamBorder
+import com.example.data.model.FaceCamFilter
+import com.example.data.model.FaceCamLens
+import com.example.data.model.FaceCamQuality
+import com.example.data.model.FaceCamSettings
+import com.example.data.model.FaceCamShape
 import com.example.data.model.FpsOption
 import com.example.data.model.OrientationOption
 import com.example.data.model.RecorderPreset
@@ -57,89 +63,88 @@ class SettingsRepository(private val context: Context) {
         val LAST_REC_TITLE = stringPreferencesKey("last_rec_title")
         val LAST_REC_DURATION = longPreferencesKey("last_rec_duration")
         val LAST_REC_URI = stringPreferencesKey("last_rec_uri")
+        val FC_ENABLED = booleanPreferencesKey("fc_enabled")
+        val FC_SHAPE = stringPreferencesKey("fc_shape")
+        val FC_BORDER = stringPreferencesKey("fc_border")
+        val FC_BORDER_THICKNESS = floatPreferencesKey("fc_border_thickness")
+        val FC_SIZE = floatPreferencesKey("fc_size")
+        val FC_OPACITY = floatPreferencesKey("fc_opacity")
+        val FC_LENS = stringPreferencesKey("fc_lens")
+        val FC_MIRROR = booleanPreferencesKey("fc_mirror")
+        val FC_FLIP_H = booleanPreferencesKey("fc_flip_h")
+        val FC_ROTATION = intPreferencesKey("fc_rotation")
+        val FC_BRIGHTNESS = floatPreferencesKey("fc_brightness")
+        val FC_FILTER = stringPreferencesKey("fc_filter")
+        val FC_QUALITY = stringPreferencesKey("fc_quality")
+        val FC_EDGE_SNAP = booleanPreferencesKey("fc_edge_snap")
+        val FC_MAGNET_CORNER = booleanPreferencesKey("fc_magnet_corner")
+        val FC_SEPARATE_TRACK = booleanPreferencesKey("fc_separate_track")
+        val FC_PORTRAIT_X = floatPreferencesKey("fc_portrait_x")
+        val FC_PORTRAIT_Y = floatPreferencesKey("fc_portrait_y")
+        val FC_LANDSCAPE_X = floatPreferencesKey("fc_landscape_x")
+        val FC_LANDSCAPE_Y = floatPreferencesKey("fc_landscape_y")
     }
 
-    val settings: Flow<RecorderSettings> = context.dataStore.data.map { prefs ->
-        RecorderSettings(
-            resolution = prefs[Keys.RESOLUTION]?.let { name ->
-                ResolutionOption.entries.firstOrNull { it.name == name }
-            } ?: ResolutionOption.P1080,
-            fps = prefs[Keys.FPS]?.let { v ->
-                FpsOption.entries.firstOrNull { it.value == v }
-            } ?: FpsOption.FPS_60,
-            bitratePreset = prefs[Keys.BITRATE_PRESET]?.let { name ->
-                BitratePreset.entries.firstOrNull { it.name == name }
-            } ?: BitratePreset.HIGH,
-            customBitrateMbps = (prefs[Keys.CUSTOM_BITRATE_MBPS] ?: 20).coerceIn(2, 40),
-            codec = prefs[Keys.CODEC]?.let { name ->
-                VideoCodecOption.entries.firstOrNull { it.name == name }
-            } ?: VideoCodecOption.H264,
-            orientation = prefs[Keys.ORIENTATION]?.let { name ->
-                OrientationOption.entries.firstOrNull { it.name == name }
-            } ?: OrientationOption.AUTO,
-            audioSource = prefs[Keys.AUDIO_SOURCE]?.let { name ->
-                AudioSourceOption.entries.firstOrNull { it.name == name }
-            } ?: AudioSourceOption.INTERNAL,
-            internalVolume = (prefs[Keys.INTERNAL_VOLUME] ?: 1.0f).coerceIn(0f, 1.5f),
-            micVolume = (prefs[Keys.MIC_VOLUME] ?: 1.0f).coerceIn(0f, 1.5f),
-            countdown = prefs[Keys.COUNTDOWN]?.let { sec ->
-                CountdownOption.entries.firstOrNull { it.seconds == sec }
-            } ?: CountdownOption.SEC_3,
-            showTouches = prefs[Keys.SHOW_TOUCHES] ?: false,
-            hideAppFromRecording = prefs[Keys.HIDE_APP] ?: false,
-            floatingBubbleEnabled = prefs[Keys.FLOATING_BUBBLE] ?: false,
-            autoStop = prefs[Keys.AUTO_STOP]?.let { min ->
-                AutoStopOption.entries.firstOrNull { it.minutes == min }
-            } ?: AutoStopOption.OFF,
-            stopOnScreenOff = prefs[Keys.STOP_ON_SCREEN_OFF] ?: false,
-            shakeToStop = prefs[Keys.SHAKE_TO_STOP] ?: false,
-            volumeKeyShortcut = prefs[Keys.VOLUME_KEY_SHORTCUT] ?: false,
-            hapticFeedback = prefs[Keys.HAPTICS] ?: true,
-            tickSounds = prefs[Keys.TICK_SOUNDS] ?: false,
-            themeMode = prefs[Keys.THEME_MODE]?.let { name ->
-                ThemeMode.entries.firstOrNull { it.name == name }
-            } ?: ThemeMode.DARK,
-            saveFolderName = prefs[Keys.SAVE_FOLDER]?.takeIf { it.isNotBlank() } ?: "NothingRecorder",
-            autoStartPackages = prefs[Keys.AUTO_START_PACKAGES] ?: emptySet(),
-            onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
-            lastRecordingTitle = prefs[Keys.LAST_REC_TITLE] ?: "",
-            lastRecordingDurationMs = prefs[Keys.LAST_REC_DURATION] ?: 0L,
-            lastRecordingUri = prefs[Keys.LAST_REC_URI] ?: ""
+    private fun readFromPrefs(prefs: Preferences): RecorderSettings = RecorderSettings(
+        resolution = prefs[Keys.RESOLUTION]?.let { name -> ResolutionOption.entries.firstOrNull { it.name == name } } ?: ResolutionOption.P1080,
+        fps = prefs[Keys.FPS]?.let { v -> FpsOption.entries.firstOrNull { it.value == v } } ?: FpsOption.FPS_60,
+        bitratePreset = prefs[Keys.BITRATE_PRESET]?.let { name -> BitratePreset.entries.firstOrNull { it.name == name } } ?: BitratePreset.HIGH,
+        customBitrateMbps = (prefs[Keys.CUSTOM_BITRATE_MBPS] ?: 20).coerceIn(2, 40),
+        codec = prefs[Keys.CODEC]?.let { name -> VideoCodecOption.entries.firstOrNull { it.name == name } } ?: VideoCodecOption.H264,
+        orientation = prefs[Keys.ORIENTATION]?.let { name -> OrientationOption.entries.firstOrNull { it.name == name } } ?: OrientationOption.AUTO,
+        audioSource = prefs[Keys.AUDIO_SOURCE]?.let { name -> AudioSourceOption.entries.firstOrNull { it.name == name } } ?: AudioSourceOption.INTERNAL,
+        internalVolume = (prefs[Keys.INTERNAL_VOLUME] ?: 1.0f).coerceIn(0f, 1.5f),
+        micVolume = (prefs[Keys.MIC_VOLUME] ?: 1.0f).coerceIn(0f, 1.5f),
+        countdown = prefs[Keys.COUNTDOWN]?.let { sec -> CountdownOption.entries.firstOrNull { it.seconds == sec } } ?: CountdownOption.SEC_3,
+        showTouches = prefs[Keys.SHOW_TOUCHES] ?: false,
+        hideAppFromRecording = prefs[Keys.HIDE_APP] ?: false,
+        floatingBubbleEnabled = prefs[Keys.FLOATING_BUBBLE] ?: false,
+        autoStop = prefs[Keys.AUTO_STOP]?.let { min -> AutoStopOption.entries.firstOrNull { it.minutes == min } } ?: AutoStopOption.OFF,
+        stopOnScreenOff = prefs[Keys.STOP_ON_SCREEN_OFF] ?: false,
+        shakeToStop = prefs[Keys.SHAKE_TO_STOP] ?: false,
+        volumeKeyShortcut = prefs[Keys.VOLUME_KEY_SHORTCUT] ?: false,
+        hapticFeedback = prefs[Keys.HAPTICS] ?: true,
+        tickSounds = prefs[Keys.TICK_SOUNDS] ?: false,
+        themeMode = prefs[Keys.THEME_MODE]?.let { name -> ThemeMode.entries.firstOrNull { it.name == name } } ?: ThemeMode.DARK,
+        saveFolderName = prefs[Keys.SAVE_FOLDER]?.takeIf { it.isNotBlank() } ?: "NothingRecorder",
+        autoStartPackages = prefs[Keys.AUTO_START_PACKAGES] ?: emptySet(),
+        onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
+        lastRecordingTitle = prefs[Keys.LAST_REC_TITLE] ?: "",
+        lastRecordingDurationMs = prefs[Keys.LAST_REC_DURATION] ?: 0L,
+        lastRecordingUri = prefs[Keys.LAST_REC_URI] ?: "",
+        faceCam = FaceCamSettings(
+            enabled = prefs[Keys.FC_ENABLED] ?: false,
+            shape = prefs[Keys.FC_SHAPE]?.let { n -> FaceCamShape.entries.firstOrNull { it.name == n } } ?: FaceCamShape.CIRCLE,
+            border = prefs[Keys.FC_BORDER]?.let { n -> FaceCamBorder.entries.firstOrNull { it.name == n } } ?: FaceCamBorder.DOTTED,
+            borderThicknessDp = (prefs[Keys.FC_BORDER_THICKNESS] ?: 2f).coerceIn(1f, 6f),
+            sizeDp = (prefs[Keys.FC_SIZE] ?: 132f).coerceIn(80f, 240f),
+            opacity = (prefs[Keys.FC_OPACITY] ?: 1f).coerceIn(0.3f, 1f),
+            lens = prefs[Keys.FC_LENS]?.let { n -> FaceCamLens.entries.firstOrNull { it.name == n } } ?: FaceCamLens.FRONT,
+            mirrorFront = prefs[Keys.FC_MIRROR] ?: true,
+            flipHorizontal = prefs[Keys.FC_FLIP_H] ?: false,
+            rotationDegrees = prefs[Keys.FC_ROTATION] ?: 0,
+            brightnessBoost = (prefs[Keys.FC_BRIGHTNESS] ?: 0f).coerceIn(-0.3f, 0.4f),
+            colorFilter = prefs[Keys.FC_FILTER]?.let { n -> FaceCamFilter.entries.firstOrNull { it.name == n } } ?: FaceCamFilter.NONE,
+            quality = prefs[Keys.FC_QUALITY]?.let { n -> FaceCamQuality.entries.firstOrNull { it.name == n } } ?: FaceCamQuality.P720,
+            edgeSnap = prefs[Keys.FC_EDGE_SNAP] ?: true,
+            magnetToCorner = prefs[Keys.FC_MAGNET_CORNER] ?: false,
+            recordSeparateTrack = prefs[Keys.FC_SEPARATE_TRACK] ?: false,
+            portraitXFraction = (prefs[Keys.FC_PORTRAIT_X] ?: 0.94f).coerceIn(0f, 1f),
+            portraitYFraction = (prefs[Keys.FC_PORTRAIT_Y] ?: 0.80f).coerceIn(0f, 1f),
+            landscapeXFraction = (prefs[Keys.FC_LANDSCAPE_X] ?: 0.94f).coerceIn(0f, 1f),
+            landscapeYFraction = (prefs[Keys.FC_LANDSCAPE_Y] ?: 0.82f).coerceIn(0f, 1f)
         )
+    )
+
+    val settings: Flow<RecorderSettings> = context.dataStore.data.map { prefs ->
+        readFromPrefs(prefs)
     }
 
     suspend fun getCurrent(): RecorderSettings = settings.first()
 
     suspend fun update(transform: (RecorderSettings) -> RecorderSettings) {
         context.dataStore.edit { prefs ->
-            val current = RecorderSettings(
-                resolution = prefs[Keys.RESOLUTION]?.let { n -> ResolutionOption.entries.firstOrNull { it.name == n } } ?: ResolutionOption.P1080,
-                fps = prefs[Keys.FPS]?.let { v -> FpsOption.entries.firstOrNull { it.value == v } } ?: FpsOption.FPS_60,
-                bitratePreset = prefs[Keys.BITRATE_PRESET]?.let { n -> BitratePreset.entries.firstOrNull { it.name == n } } ?: BitratePreset.HIGH,
-                customBitrateMbps = (prefs[Keys.CUSTOM_BITRATE_MBPS] ?: 20).coerceIn(2, 40),
-                codec = prefs[Keys.CODEC]?.let { n -> VideoCodecOption.entries.firstOrNull { it.name == n } } ?: VideoCodecOption.H264,
-                orientation = prefs[Keys.ORIENTATION]?.let { n -> OrientationOption.entries.firstOrNull { it.name == n } } ?: OrientationOption.AUTO,
-                audioSource = prefs[Keys.AUDIO_SOURCE]?.let { n -> AudioSourceOption.entries.firstOrNull { it.name == n } } ?: AudioSourceOption.INTERNAL,
-                internalVolume = (prefs[Keys.INTERNAL_VOLUME] ?: 1.0f).coerceIn(0f, 1.5f),
-                micVolume = (prefs[Keys.MIC_VOLUME] ?: 1.0f).coerceIn(0f, 1.5f),
-                countdown = prefs[Keys.COUNTDOWN]?.let { s -> CountdownOption.entries.firstOrNull { it.seconds == s } } ?: CountdownOption.SEC_3,
-                showTouches = prefs[Keys.SHOW_TOUCHES] ?: false,
-                hideAppFromRecording = prefs[Keys.HIDE_APP] ?: false,
-                floatingBubbleEnabled = prefs[Keys.FLOATING_BUBBLE] ?: false,
-                autoStop = prefs[Keys.AUTO_STOP]?.let { m -> AutoStopOption.entries.firstOrNull { it.minutes == m } } ?: AutoStopOption.OFF,
-                stopOnScreenOff = prefs[Keys.STOP_ON_SCREEN_OFF] ?: false,
-                shakeToStop = prefs[Keys.SHAKE_TO_STOP] ?: false,
-                volumeKeyShortcut = prefs[Keys.VOLUME_KEY_SHORTCUT] ?: false,
-                hapticFeedback = prefs[Keys.HAPTICS] ?: true,
-                tickSounds = prefs[Keys.TICK_SOUNDS] ?: false,
-                themeMode = prefs[Keys.THEME_MODE]?.let { n -> ThemeMode.entries.firstOrNull { it.name == n } } ?: ThemeMode.DARK,
-                saveFolderName = prefs[Keys.SAVE_FOLDER]?.takeIf { it.isNotBlank() } ?: "NothingRecorder",
-                autoStartPackages = prefs[Keys.AUTO_START_PACKAGES] ?: emptySet(),
-                onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
-                lastRecordingTitle = prefs[Keys.LAST_REC_TITLE] ?: "",
-                lastRecordingDurationMs = prefs[Keys.LAST_REC_DURATION] ?: 0L,
-                lastRecordingUri = prefs[Keys.LAST_REC_URI] ?: ""
-            )
+            val current = readFromPrefs(prefs)
             val next = transform(current)
             prefs[Keys.RESOLUTION] = next.resolution.name
             prefs[Keys.FPS] = next.fps.value
@@ -167,6 +172,28 @@ class SettingsRepository(private val context: Context) {
             prefs[Keys.LAST_REC_TITLE] = next.lastRecordingTitle
             prefs[Keys.LAST_REC_DURATION] = next.lastRecordingDurationMs
             prefs[Keys.LAST_REC_URI] = next.lastRecordingUri
+
+            val fc = next.faceCam
+            prefs[Keys.FC_ENABLED] = fc.enabled
+            prefs[Keys.FC_SHAPE] = fc.shape.name
+            prefs[Keys.FC_BORDER] = fc.border.name
+            prefs[Keys.FC_BORDER_THICKNESS] = fc.borderThicknessDp.coerceIn(1f, 6f)
+            prefs[Keys.FC_SIZE] = fc.sizeDp.coerceIn(80f, 240f)
+            prefs[Keys.FC_OPACITY] = fc.opacity.coerceIn(0.3f, 1f)
+            prefs[Keys.FC_LENS] = fc.lens.name
+            prefs[Keys.FC_MIRROR] = fc.mirrorFront
+            prefs[Keys.FC_FLIP_H] = fc.flipHorizontal
+            prefs[Keys.FC_ROTATION] = fc.rotationDegrees % 360
+            prefs[Keys.FC_BRIGHTNESS] = fc.brightnessBoost.coerceIn(-0.3f, 0.4f)
+            prefs[Keys.FC_FILTER] = fc.colorFilter.name
+            prefs[Keys.FC_QUALITY] = fc.quality.name
+            prefs[Keys.FC_EDGE_SNAP] = fc.edgeSnap
+            prefs[Keys.FC_MAGNET_CORNER] = fc.magnetToCorner
+            prefs[Keys.FC_SEPARATE_TRACK] = fc.recordSeparateTrack
+            prefs[Keys.FC_PORTRAIT_X] = fc.portraitXFraction.coerceIn(0f, 1f)
+            prefs[Keys.FC_PORTRAIT_Y] = fc.portraitYFraction.coerceIn(0f, 1f)
+            prefs[Keys.FC_LANDSCAPE_X] = fc.landscapeXFraction.coerceIn(0f, 1f)
+            prefs[Keys.FC_LANDSCAPE_Y] = fc.landscapeYFraction.coerceIn(0f, 1f)
         }
     }
 
@@ -177,8 +204,26 @@ class SettingsRepository(private val context: Context) {
                 fps = preset.fps,
                 bitratePreset = preset.bitratePreset,
                 audioSource = preset.audioSource,
-                countdown = preset.countdown
+                countdown = preset.countdown,
+                faceCam = if (preset.enableFaceCam) {
+                    it.faceCam.copy(
+                        enabled = true,
+                        shape = FaceCamShape.CIRCLE,
+                        portraitXFraction = 0.94f,
+                        portraitYFraction = 0.80f,
+                        landscapeXFraction = 0.94f,
+                        landscapeYFraction = 0.82f
+                    )
+                } else {
+                    it.faceCam
+                }
             )
+        }
+    }
+
+    suspend fun toggleFaceCam() {
+        update { current ->
+            current.copy(faceCam = current.faceCam.copy(enabled = !current.faceCam.enabled))
         }
     }
 

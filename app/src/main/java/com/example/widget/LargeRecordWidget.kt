@@ -58,6 +58,7 @@ class LargeRecordWidget : GlanceAppWidget() {
 
         val internalOn = settings?.audioSource?.capturesInternal ?: true
         val micOn = settings?.audioSource?.capturesMic ?: false
+        val camOn = settings?.faceCam?.enabled ?: false
 
         provideContent {
             Column(
@@ -201,6 +202,25 @@ class LargeRecordWidget : GlanceAppWidget() {
                             )
                         )
                     }
+                    Spacer(modifier = GlanceModifier.width(6.dp))
+                    Box(
+                        modifier = GlanceModifier
+                            .defaultWeight()
+                            .height(34.dp)
+                            .background(ColorProvider(if (camOn) Color(0xFFD71921) else Color(0xFF111111)))
+                            .cornerRadius(17.dp)
+                            .clickable(actionRunCallback<ToggleFaceCamAction>()),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (camOn) "cam ●" else "cam ○",
+                            style = TextStyle(
+                                color = ColorProvider(if (camOn) Color.White else Color(0xFF8A8A8A)),
+                                fontSize = 11.sp,
+                                fontFamily = FontFamily.Monospace
+                            )
+                        )
+                    }
                 }
             }
         }
@@ -219,6 +239,19 @@ class ToggleMicAudioAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val app = context.applicationContext as? NothingRecorderApp ?: return
         app.container.settingsRepository.toggleMicAudio()
+        RecorderWidgetUpdater.updateAll(context)
+    }
+}
+
+class ToggleFaceCamAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val app = context.applicationContext as? NothingRecorderApp ?: return
+        app.container.settingsRepository.toggleFaceCam()
+        if (RecordingStateHolder.isActive) {
+            context.startService(
+                RecorderWidgetUpdater.serviceIntent(context, ScreenRecorderService.ACTION_TOGGLE_FACE_CAM)
+            )
+        }
         RecorderWidgetUpdater.updateAll(context)
     }
 }

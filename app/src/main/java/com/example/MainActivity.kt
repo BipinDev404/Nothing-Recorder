@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         const val ACTION_SHORTCUT_RECORD = "com.example.action.SHORTCUT_RECORD"
         const val ACTION_SHORTCUT_RECORD_MIC = "com.example.action.SHORTCUT_RECORD_MIC"
+        const val ACTION_SHORTCUT_RECORD_FACE_CAM = "com.example.action.SHORTCUT_RECORD_FACE_CAM"
         const val ACTION_OPEN_RECORDINGS = "com.example.action.SHORTCUT_RECORDINGS"
     }
 
@@ -48,10 +49,12 @@ class MainActivity : ComponentActivity() {
 
     private var hasNotificationPermission by mutableStateOf(false)
     private var hasMicPermission by mutableStateOf(false)
+    private var hasCameraPermission by mutableStateOf(false)
     private var hasOverlayPermission by mutableStateOf(false)
     private var openRecordingsSignal by mutableIntStateOf(0)
 
     private var pendingForceMic = false
+    private var pendingForceFaceCam = false
     private var pendingSkipCountdown = false
 
     private val notifPermissionLauncher = registerForActivityResult(
@@ -66,6 +69,12 @@ class MainActivity : ComponentActivity() {
         hasMicPermission = granted
     }
 
+    private val cameraPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        hasCameraPermission = granted
+    }
+
     private val screenCaptureLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -75,6 +84,7 @@ class MainActivity : ComponentActivity() {
                 resultCode = result.resultCode,
                 data = result.data!!,
                 forceMic = pendingForceMic,
+                forceFaceCam = pendingForceFaceCam,
                 skipCountdown = pendingSkipCountdown
             )
             ContextCompat.startForegroundService(this, startIntent)
@@ -83,6 +93,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         pendingForceMic = false
+        pendingForceFaceCam = false
         pendingSkipCountdown = false
     }
 
@@ -122,9 +133,11 @@ class MainActivity : ComponentActivity() {
                     openRecordingsSignal = openRecordingsSignal,
                     hasNotificationPermission = hasNotificationPermission,
                     hasMicPermission = hasMicPermission,
+                    hasCameraPermission = hasCameraPermission,
                     hasOverlayPermission = hasOverlayPermission,
                     onRequestNotifications = ::requestNotificationPermission,
                     onRequestMic = ::requestMicPermission,
+                    onRequestCamera = ::requestCameraPermission,
                     onRequestOverlay = ::requestOverlayPermission,
                     onStartOrStopRecording = {
                         if (RecordingStateHolder.isActive) {
@@ -188,12 +201,17 @@ class MainActivity : ComponentActivity() {
         when (intent?.action) {
             ACTION_SHORTCUT_RECORD -> {
                 if (!RecordingStateHolder.isActive) {
-                    requestStartRecording(forceMic = false, skipCountdown = false)
+                    requestStartRecording(forceMic = false, forceFaceCam = false, skipCountdown = false)
                 }
             }
             ACTION_SHORTCUT_RECORD_MIC -> {
                 if (!RecordingStateHolder.isActive) {
-                    requestStartRecording(forceMic = true, skipCountdown = false)
+                    requestStartRecording(forceMic = true, forceFaceCam = false, skipCountdown = false)
+                }
+            }
+            ACTION_SHORTCUT_RECORD_FACE_CAM -> {
+                if (!RecordingStateHolder.isActive) {
+                    requestStartRecording(forceMic = false, forceFaceCam = true, skipCountdown = false)
                 }
             }
             ACTION_OPEN_RECORDINGS -> {
@@ -202,14 +220,23 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun requestStartRecording(forceMic: Boolean, skipCountdown: Boolean) {
+    private fun requestStartRecording(
+        forceMic: Boolean,
+        forceFaceCam: Boolean = false,
+        skipCountdown: Boolean
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotificationPermission) {
             requestNotificationPermission()
         }
         if ((forceMic || homeViewModel.settings.value.audioSource.capturesMic) && !hasMicPermission) {
             requestMicPermission()
         }
+        val needsFaceCam = forceFaceCam || homeViewModel.settings.value.faceCam.enabled
+        if (needsFaceCam && !hasCameraPermission) {
+            requestCameraPermission()
+        }
         pendingForceMic = forceMic
+        pendingForceFaceCam = forceFaceCam
         pendingSkipCountdown = skipCountdown
         val mpm = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         screenCaptureLauncher.launch(mpm.createScreenCaptureIntent())
@@ -239,6 +266,10 @@ class MainActivity : ComponentActivity() {
         micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
     }
 
+    private fun requestCameraPermission() {
+        cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+    }
+
     private fun requestOverlayPermission() {
         if (!Settings.canDrawOverlays(this)) {
             val intent = Intent(
@@ -260,6 +291,11 @@ class MainActivity : ComponentActivity() {
         hasMicPermission = ContextCompat.checkSelfPermission(
             this,
             Manifest.permission.RECORD_AUDIO
+        ) == PackageManager.PERMISSION_GRANTED
+
+        hasCameraPermission = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED
 
         hasOverlayPermission = Settings.canDrawOverlays(this)

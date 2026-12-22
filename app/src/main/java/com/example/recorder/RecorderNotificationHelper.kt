@@ -133,6 +133,12 @@ object RecorderNotificationHelper {
             serviceActionIntent(context, ScreenRecorderService.ACTION_SCREENSHOT, 14)
         )
 
+        builder.addAction(
+            0,
+            context.getString(R.string.action_face_cam),
+            serviceActionIntent(context, ScreenRecorderService.ACTION_TOGGLE_FACE_CAM, 16)
+        )
+
         return builder.build()
     }
 

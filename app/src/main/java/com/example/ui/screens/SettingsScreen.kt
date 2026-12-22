@@ -72,6 +72,9 @@ fun SettingsScreen(
     onClearAudioTest: () -> Unit,
     onOpenCapabilities: () -> Unit,
     onRequestOverlayPermission: () -> Unit,
+    onRequestCameraPermission: () -> Unit,
+    onOpenFaceCamSheet: () -> Unit,
+    onOpenFaceCamPreview: () -> Unit,
     onLoadInstalledApps: () -> Unit,
     onToggleAutoStartApp: (String) -> Unit,
     modifier: Modifier = Modifier
@@ -237,6 +240,38 @@ fun SettingsScreen(
                                 .padding(horizontal = 4.dp)
                         )
                     }
+                }
+            }
+
+            // FACE CAM
+            val fc = settings.faceCam
+            NothingSectionHeader("face cam", accentDot = fc.enabled)
+            NothingCard {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SwitchRow(
+                        title = "enable face cam",
+                        subtitle = "live CameraX overlay included in recording",
+                        checked = fc.enabled,
+                        onCheckedChange = { enabled ->
+                            if (enabled) {
+                                onRequestCameraPermission()
+                                onRequestOverlayPermission()
+                            }
+                            onUpdateSettings { it.copy(faceCam = it.faceCam.copy(enabled = enabled)) }
+                        }
+                    )
+                    NothingDottedDivider()
+                    NavRow(
+                        title = "shape, border & filters",
+                        subtitle = "${fc.shape.label} · ${fc.border.label} · ${fc.quality.label} · ${fc.colorFilter.label}",
+                        onClick = onOpenFaceCamSheet
+                    )
+                    NothingDottedDivider()
+                    NavRow(
+                        title = "live preview & position",
+                        subtitle = "drag, resize & test before recording",
+                        onClick = onOpenFaceCamPreview
+                    )
                 }
             }
 

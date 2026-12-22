@@ -26,10 +26,12 @@
     <string name="action_stop">stop</string>
     <string name="action_screenshot">shot</string>
     <string name="action_share">share</string>
+    <string name="action_face_cam">cam</string>
 
     <!-- Quick Settings Tiles -->
     <string name="tile_record_label">Record</string>
     <string name="tile_record_mic_label">Record + mic</string>
+    <string name="tile_face_cam_label">Record + cam</string>
 
     <!-- Widgets -->
     <string name="widget_small_desc">1x1 dot-matrix record button</string>
@@ -43,6 +45,8 @@
     <string name="shortcut_start_mic_long">Start recording with mic</string>
     <string name="shortcut_recordings_short">Recordings</string>
     <string name="shortcut_recordings_long">Open saved recordings</string>
+    <string name="shortcut_face_cam_short">Face cam</string>
+    <string name="shortcut_face_cam_long">Record with face cam</string>
 
     <!-- Content descriptions -->
     <string name="cd_record_button">Start or stop screen recording</string>

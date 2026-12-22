@@ -25,6 +25,18 @@
     </shortcut>
 
     <shortcut
+        android:shortcutId="start_recording_face_cam"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_face_cam"
+        android:shortcutShortLabel="@string/shortcut_face_cam_short"
+        android:shortcutLongLabel="@string/shortcut_face_cam_long">
+        <intent
+            android:action="com.example.action.SHORTCUT_RECORD_FACE_CAM"
+            android:targetPackage="com.aistudio.nothingrecorder.nrqtzx"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+
+    <shortcut
         android:shortcutId="open_recordings"
         android:enabled="true"
         android:icon="@drawable/ic_notif_record"
