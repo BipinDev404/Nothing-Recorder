@@ -1,0 +1,6 @@
+{
+  "name": "Nothing Recorder",
+  "description": "High-resolution Nothing OS-inspired screen recorder with internal audio capture, Quick Settings tiles, Glance widgets, floating overlay, and built-in player/trimmer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

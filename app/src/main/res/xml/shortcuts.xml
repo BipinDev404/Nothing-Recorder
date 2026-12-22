@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="start_recording"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_record"
+        android:shortcutShortLabel="@string/shortcut_start_short"
+        android:shortcutLongLabel="@string/shortcut_start_long">
+        <intent
+            android:action="com.example.action.SHORTCUT_RECORD"
+            android:targetPackage="com.aistudio.nothingrecorder.nrqtzx"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="start_recording_mic"
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_record_mic"
+        android:shortcutShortLabel="@string/shortcut_start_mic_short"
+        android:shortcutLongLabel="@string/shortcut_start_mic_long">
+        <intent
+            android:action="com.example.action.SHORTCUT_RECORD_MIC"
+            android:targetPackage="com.aistudio.nothingrecorder.nrqtzx"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="open_recordings"
+        android:enabled="true"
+        android:icon="@drawable/ic_notif_record"
+        android:shortcutShortLabel="@string/shortcut_recordings_short"
+        android:shortcutLongLabel="@string/shortcut_recordings_long">
+        <intent
+            android:action="com.example.action.SHORTCUT_RECORDINGS"
+            android:targetPackage="com.aistudio.nothingrecorder.nrqtzx"
+            android:targetClass="com.example.MainActivity" />
+    </shortcut>
+</shortcuts>

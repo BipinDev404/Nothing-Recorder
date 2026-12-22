@@ -1,0 +1,64 @@
+<resources>
+    <string name="app_name">Nothing Recorder</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">record</string>
+    <string name="nav_recordings">vault</string>
+    <string name="nav_settings">config</string>
+
+    <!-- Status -->
+    <string name="status_idle">tap to start</string>
+    <string name="status_countdown">starting</string>
+    <string name="status_recording">recording</string>
+    <string name="status_paused">paused</string>
+    <string name="status_saving">saving</string>
+    <string name="status_saved">saved</string>
+
+    <!-- Notification Channels -->
+    <string name="notif_channel_recording">active recording</string>
+    <string name="notif_channel_recording_desc">persistent controls while recording the screen</string>
+    <string name="notif_channel_alerts">recording alerts</string>
+    <string name="notif_channel_alerts_desc">saved recordings, audio capture notices, and low storage alerts</string>
+
+    <!-- Notification Actions -->
+    <string name="action_pause">pause</string>
+    <string name="action_resume">resume</string>
+    <string name="action_stop">stop</string>
+    <string name="action_screenshot">shot</string>
+    <string name="action_share">share</string>
+
+    <!-- Quick Settings Tiles -->
+    <string name="tile_record_label">Record</string>
+    <string name="tile_record_mic_label">Record + mic</string>
+
+    <!-- Widgets -->
+    <string name="widget_small_desc">1x1 dot-matrix record button</string>
+    <string name="widget_medium_desc">2x1 record button, live timer, and latest clip status</string>
+    <string name="widget_large_desc">4x2 full recording controls with audio toggles</string>
+
+    <!-- App Shortcuts -->
+    <string name="shortcut_start_short">Record</string>
+    <string name="shortcut_start_long">Start screen recording</string>
+    <string name="shortcut_start_mic_short">Record + mic</string>
+    <string name="shortcut_start_mic_long">Start recording with mic</string>
+    <string name="shortcut_recordings_short">Recordings</string>
+    <string name="shortcut_recordings_long">Open saved recordings</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_record_button">Start or stop screen recording</string>
+    <string name="cd_pause_button">Pause or resume recording</string>
+    <string name="cd_screenshot_button">Capture screenshot</string>
+    <string name="cd_overlay_button">Toggle floating bubble</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_toggle_internal">Toggle internal system audio</string>
+    <string name="cd_toggle_mic">Toggle microphone audio</string>
+    <string name="cd_toggle_touches">Toggle show touches</string>
+    <string name="cd_toggle_countdown">Cycle countdown timer</string>
+    <string name="cd_play_pause">Play or pause video</string>
+    <string name="cd_trim">Toggle trim tool</string>
+    <string name="cd_search">Search recordings</string>
+    <string name="cd_sort">Sort recordings</string>
+    <string name="cd_layout_toggle">Switch between grid and list layout</string>
+    <string name="cd_video_thumbnail">Recording thumbnail</string>
+</resources>
